@@ -1,0 +1,573 @@
+{
+  "name": "Car detail",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1344,
+        -224
+      ],
+      "id": "5f2b9960-fc09-47ea-82a2-0b88d46530f1",
+      "name": "Telegram Trigger",
+      "webhookId": "5a9dfb55-a7fa-40c3-93c9-b43ff04b665f",
+      "credentials": {
+        "telegramApi": {
+          "id": "OkFvfZSThVLteLIe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6b8a4c04-57cd-4a25-866d-1025da8a520e",
+              "name": "chat_id",
+              "value": "={{$json.message.chat.id}}",
+              "type": "string"
+            },
+            {
+              "id": "7dc9deef-2cb7-48cc-9433-21b7d77ad043",
+              "name": "message",
+              "value": "={{$json.message.text}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1136,
+        -224
+      ],
+      "id": "6aa3ccb2-26ef-4dfa-9a5b-406bda77ea23",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "15083487-ae75-4a2b-84de-34cd5f070e50",
+              "leftValue": "={{$json.message}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -928,
+        -224
+      ],
+      "id": "060330ad-06c2-4022-96e8-e10d3595e39c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1PmfKiYTh8QM2-gN4PhUg9HyS_fKyZiezb-UdQxUHqLw",
+          "mode": "list",
+          "cachedResultName": "Car_Test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PmfKiYTh8QM2-gN4PhUg9HyS_fKyZiezb-UdQxUHqLw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PmfKiYTh8QM2-gN4PhUg9HyS_fKyZiezb-UdQxUHqLw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "    category": "={{ $json.output.category }}",
+            "car": "={{ $json.output.car }}",
+            "contact_and_time": "={{ $json.output.contact_and_time }}",
+            "summary": "={{ $json.output.summary }}",
+            "сhat_id": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "date": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "сhat_id",
+              "displayName": "сhat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "    category",
+              "displayName": "    category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "car",
+              "displayName": "car",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "contact_and_time",
+              "displayName": "contact_and_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -144,
+        192
+      ],
+      "id": "e1b67c8a-256e-4479-977b-13f148cd1dfe",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vXEdud4KlQFVM3YM",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('If').item.json.chat_id }}",
+        "text": "={{ $('Basic LLM Chain').item.json.output.reply_to_client }}",
+        "replyMarkup": "=",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -384
+      ],
+      "id": "d40c7685-d807-45ca-9cd8-cc392c37f3fd",
+      "name": "Send a text message",
+      "webhookId": "0dc344d5-1627-4c0e-b0e2-5fabc4e67dd6",
+      "credentials": {
+        "telegramApi": {
+          "id": "OkFvfZSThVLteLIe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields').item.json.chat_id }}",
+        "text": "Пожалуйста, опишите проблему с вашим автомобилем.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        96
+      ],
+      "id": "adb9653a-0bde-4a06-a0d9-a177b384f385",
+      "name": "Send a text message1",
+      "webhookId": "c07e38cf-bf76-46fe-a570-53c880807e5e",
+      "credentials": {
+        "telegramApi": {
+          "id": "OkFvfZSThVLteLIe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ты администратор студии автодетейлинга. Проанализируй входящее сообщение клиента из Telegram и извлеки структурированные данные по заданной JSON-схеме.\n\nСегодня: {{ $now.toFormat('yyyy-MM-dd') }}\n\nУже сохранённые данные заявки этого клиента (если везде \"нет\", это первое сообщение):\ncategory: {{ $('Get row(s)').item.json.category || 'нет' }}\ncar: {{ $('Get row(s)').item.json.car || 'нет' }}\ncontact_and_time: {{ $('Get row(s)').item.json.contact_and_time || 'нет' }}\nsummary: {{ $('Get row(s)').item.json.summary || 'нет' }}\n\nПравила:\n- Объедини сохранённые данные и новое сообщение в одну заявку.\n- Если поле уже заполнено и клиент его не менял, оставь прежнее значение.\n- \"не указано\" пиши только если данных нет ни в сохранённых, ни в новом сообщении.\n- Относительные даты (\"завтра\") переводи в конкретную дату.\n- summary описывает всю заявку целиком, а не только последнее сообщение.\n- В reply_to_client напиши короткий дружелюбный ответ и спрашивай только то, чего всё ещё не хватает (модель авто или контакт для связи). Если всё есть, подтверди заявку и поблагодари.\n- Не называй цены и сроки работ.\n- Отвечай на языке клиента\nСообщение клиента: {{ $('Edit Fields').item.json.message }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -544,
+        -384
+      ],
+      "id": "d2ef0699-e2ab-4e17-b177-6124b50e2606",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        -160
+      ],
+      "id": "0d570966-3b8d-4eae-9be3-af1ebc3c1e46",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "K860Eh7MzBjw8yIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\"type\": \"string\", \"enum\": [\"полировка\", \"химчистка\", \"оклейка\", \"другое\"]},\n    \"car\": {\"type\": \"string\"},\n    \"contact_and_time\": {\"type\": \"string\"},\n    \"summary\": {\"type\": \"string\"},\n    \"reply_to_client\": {\"type\": \"string\"}\n  },\n  \"required\": [\"category\", \"car\", \"contact_and_time\", \"summary\", \"reply_to_client\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        -160
+      ],
+      "id": "ed0d2df2-1a9c-415d-8395-b54b449e66a9",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1PmfKiYTh8QM2-gN4PhUg9HyS_fKyZiezb-UdQxUHqLw",
+          "mode": "list",
+          "cachedResultName": "Car_Test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PmfKiYTh8QM2-gN4PhUg9HyS_fKyZiezb-UdQxUHqLw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PmfKiYTh8QM2-gN4PhUg9HyS_fKyZiezb-UdQxUHqLw/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "сhat_id",
+              "lookupValue": "={{ $('Edit Fields').item.json.chat_id }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -736,
+        -384
+      ],
+      "id": "fef61fe0-0abd-447c-ad78-ea43ea3b0406",
+      "name": "Get row(s)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vXEdud4KlQFVM3YM",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1PmfKiYTh8QM2-gN4PhUg9HyS_fKyZiezb-UdQxUHqLw",
+          "mode": "list",
+          "cachedResultName": "Car_Test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PmfKiYTh8QM2-gN4PhUg9HyS_fKyZiezb-UdQxUHqLw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Лист1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PmfKiYTh8QM2-gN4PhUg9HyS_fKyZiezb-UdQxUHqLw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "сhat_id": "={{ $('Edit Fields').item.json.chat_id }}",
+            "date": "={{ $now }}",
+            "    category": "={{ $json.output.category }}",
+            "car": "={{ $json.output.car }}",
+            "contact_and_time": "={{ $json.output.contact_and_time }}",
+            "summary": "={{ $json.output.summary }}"
+          },
+          "matchingColumns": [
+            "сhat_id"
+          ],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "сhat_id",
+              "displayName": "сhat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "    category",
+              "displayName": "    category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "car",
+              "displayName": "car",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_and_time",
+              "displayName": "contact_and_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -192,
+        -384
+      ],
+      "id": "bf1f5c2e-d467-4d27-b591-3a5bc9d1e9ea",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vXEdud4KlQFVM3YM",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d4aa1546-a43f-42f6-a40b-a9bb4795fe5e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5877a6af02ebe7382979cd816eb1a86824949b325cc53c0ad5c8af947b9bf68e"
+  },
+  "nodeGroups": [],
+  "id": "jUSD9SS6n8si67PM",
+  "tags": []
+}
