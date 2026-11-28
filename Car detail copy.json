@@ -1,0 +1,837 @@
+{
+  "name": "Car detail copy",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -2944,
+        -624
+      ],
+      "id": "9eaa8e43-7d2f-492a-8e54-4a574243d4d4",
+      "name": "Telegram Trigger",
+      "webhookId": "b72da7b1-ae86-4fee-95a5-b2536199431f",
+      "credentials": {
+        "telegramApi": {
+          "id": "OkFvfZSThVLteLIe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6b8a4c04-57cd-4a25-866d-1025da8a520e",
+              "name": "chat_id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "string"
+            },
+            {
+              "id": "7dc9deef-2cb7-48cc-9433-21b7d77ad043",
+              "name": "message",
+              "value": "={{ $json.message.text || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "6a8e9524-fd80-432b-aadb-37dd4218e86c",
+              "name": "username",
+              "value": "={{ $json.message.from.username || $json.message.from.first_name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -2736,
+        -624
+      ],
+      "id": "2dbbf55c-35f6-4aa4-8e0d-ecc4029b8fe1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "15083487-ae75-4a2b-84de-34cd5f070e50",
+              "leftValue": "={{$json.message}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "dfd8cb19-59c7-4198-87bd-f807f0092086",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "/",
+              "operator": {
+                "type": "string",
+                "operation": "notStartsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -2528,
+        -624
+      ],
+      "id": "10855dc9-0515-4361-8a1c-1e768b8a50ff",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -1984,
+        -528
+      ],
+      "id": "7d2a9de3-7af9-42e9-bb00-dec7909f0301",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "K860Eh7MzBjw8yIt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ma9xBTZoIw3MUtgAy0C1TEWohgxebJhhvbEu1GC1EXE",
+          "mode": "list",
+          "cachedResultName": "Car_test1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ma9xBTZoIw3MUtgAy0C1TEWohgxebJhhvbEu1GC1EXE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ma9xBTZoIw3MUtgAy0C1TEWohgxebJhhvbEu1GC1EXE/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "chat_id",
+              "lookupValue": "={{ $('Edit Fields').item.json.chat_id }}"
+            },
+            {
+              "lookupColumn": "status",
+              "lookupValue": "open"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2320,
+        -736
+      ],
+      "id": "30143f0b-e6af-4331-bdcc-eb55b0083ec1",
+      "name": "Get open order",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vXEdud4KlQFVM3YM",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ec3748c3-42a3-44f1-b540-40e50b6285d8",
+              "name": "order_id",
+              "value": "={{ $json.order_id || $('Edit Fields').item.json.chat_id + '_' + $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "765cfc9d-b65c-433a-982a-1d4d5d055e65",
+              "name": "created_at",
+              "value": "={{ $json.created_at || $now.toFormat('yyyy-MM-dd HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "03607b27-a5bd-4987-b425-531d83e3aa44",
+              "name": "chat_id",
+              "value": "={{ $('Edit Fields').item.json.chat_id }}",
+              "type": "string"
+            },
+            {
+              "id": "e041cb45-0e10-47e8-830c-29208d8b0c11",
+              "name": "username\t",
+              "value": "={{ $('Edit Fields').item.json.username }}",
+              "type": "string"
+            },
+            {
+              "id": "5ba39528-371b-454a-aec6-39f5056e1848",
+              "name": "message",
+              "value": "={{ $('Edit Fields').item.json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "e3cde864-e4a4-4548-96f1-a90b2e36d416",
+              "name": "saved_data",
+              "value": "=category: {{ $json.category || 'нет' }}\ncar: {{ $json.car || 'нет' }}\nphone: {{ $json.phone || 'нет' }}\ndatetime: {{ $json.datetime || 'нет' }}\nsummary: {{ $json.summary || 'нет' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -2144,
+        -752
+      ],
+      "id": "017e3385-d30c-4059-9c7a-cfae289a25fb",
+      "name": "Prepare order"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Ты администратор студии автодетейлинга. Извлекай данные заявки из сообщений клиента и отвечай ему.\n\nСегодня: {{ $now.setLocale('ru').toFormat('yyyy-MM-dd (cccc)') }}. Часовой пояс: Europe/Warsaw.\nБлижайшие дни: {{ [1,2,3,4,5,6,7].map(i => $now.plus({days: i}).setLocale('ru').toFormat('yyyy-MM-dd (cccc)')).join(', ') }}.\nДата в этом сообщении правильная, не спорь с ней и не используй другую. Относительные даты (\"завтра\", \"в пятницу\") бери из списка выше. Формат datetime: YYYY-MM-DD HH:mm. Если клиент не назвал дату, пиши \"не указано\", а не придумывай.\n\nУже сохранённые данные этой заявки (если везде \"нет\", это первое сообщение):\n{{ $('Prepare order').item.json.saved_data }}\n\nПравила:\n- Объедини сохранённые данные и новое сообщение в одну заявку.\n- Если поле уже заполнено и клиент его не менял, оставь прежнее значение.\n- \"не указано\" пиши только если данных нет ни в сохранённых, ни в новом сообщении.\n- Относительные даты (\"завтра\") переводи в конкретную дату.\n- summary описывает всю заявку целиком.\n- В reply_to_client спрашивай только то, чего не хватает, и только один вопрос за раз. Если всё есть, подтверди заявку.\n- Не называй цены и сроки работ. Отвечай на языке клиента."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1872,
+        -768
+      ],
+      "id": "39c45fd9-fb96-4cbc-befa-7f6b33a1b81e",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Prepare order').item.json.order_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1808,
+        -528
+      ],
+      "id": "2047a190-57e9-4d97-9143-e4ffb8233ba1",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\"type\": \"string\", \"enum\": [\"полировка\", \"химчистка\", \"оклейка\", \"другое\"]},\n    \"car\": {\"type\": \"string\"},\n    \"phone\": {\"type\": \"string\"},\n    \"datetime\": {\"type\": \"string\"},\n    \"summary\": {\"type\": \"string\"},\n    \"reply_to_client\": {\"type\": \"string\"}\n  },\n  \"required\": [\"category\", \"car\", \"phone\", \"datetime\", \"summary\", \"reply_to_client\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1632,
+        -528
+      ],
+      "id": "0c69213b-1623-44c9-9733-6e4d15155445",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Build row').item.json.chat_id }}",
+        "text": "={{ $('Build row').item.json.reply }}",
+        "replyMarkup": "=",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1168,
+        -912
+      ],
+      "id": "83170267-a50e-4f6c-86de-5199179f0b38",
+      "name": "Reply to client",
+      "webhookId": "95ae4860-f49a-4e82-9f0b-91feaabf78fc",
+      "credentials": {
+        "telegramApi": {
+          "id": "OkFvfZSThVLteLIe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ma9xBTZoIw3MUtgAy0C1TEWohgxebJhhvbEu1GC1EXE",
+          "mode": "list",
+          "cachedResultName": "Car_test1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ma9xBTZoIw3MUtgAy0C1TEWohgxebJhhvbEu1GC1EXE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ma9xBTZoIw3MUtgAy0C1TEWohgxebJhhvbEu1GC1EXE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_id": "={{ $json.order_id }}",
+            "chat_id": "={{ $json.chat_id }}",
+            "username": "={{ $json.username }}",
+            "created_at": "={{ $json.created_at }}",
+            "updated_at": "={{ $json.updated_at }}",
+            "status": "={{ $json.status }}",
+            "category": "={{ $json.category }}",
+            "car ": "={{ $json.car }}",
+            "phone": "={{ $json.phone }}",
+            "datetime": "={{ $json.datetime }}",
+            "summary": "={{ $json.summary }}"
+          },
+          "matchingColumns": [
+            "order_id"
+          ],
+          "schema": [
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "car ",
+              "displayName": "car ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "datetime",
+              "displayName": "datetime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1360,
+        -912
+      ],
+      "id": "d136bca5-70ca-4903-981a-299f0100a865",
+      "name": "Save order",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vXEdud4KlQFVM3YM",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "807c1f30-8cc6-4fff-980d-2176ec3a212d",
+              "leftValue": "={{ $('Build row').item.json.status }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -944,
+        -896
+      ],
+      "id": "41f73ceb-0097-4fdc-81ee-ec24fc9fe68d",
+      "name": "Is complete?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6083d7d-e151-4235-bd57-d12d51abe89d",
+              "name": "order_id",
+              "value": "={{ $('Prepare order').item.json.order_id }}",
+              "type": "string"
+            },
+            {
+              "id": "87f37bb6-3c95-4d93-b84c-5c892ab5b27a",
+              "name": "chat_id",
+              "value": "={{ $('Prepare order').item.json.chat_id }}",
+              "type": "string"
+            },
+            {
+              "id": "0f3d3fd7-bb2c-4637-bf1a-161785141e11",
+              "name": "username",
+              "value": "={{ $('Prepare order').item.json['username\t'] }}",
+              "type": "string"
+            },
+            {
+              "id": "45eb5ad7-cb97-437d-8d33-97770109b05b",
+              "name": "created_at",
+              "value": "={{ $('Prepare order').item.json.created_at }}",
+              "type": "string"
+            },
+            {
+              "id": "304fb9a8-bade-4612-89ed-3bd8c017c390",
+              "name": "updated_at",
+              "value": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "24b4fc93-9a9f-45a6-a99a-0ffa704c3397",
+              "name": "category",
+              "value": "={{ $json.output.category }}",
+              "type": "string"
+            },
+            {
+              "id": "914719e2-4daa-4765-a175-92675042fa72",
+              "name": "car",
+              "value": "={{ $json.output.car }}",
+              "type": "string"
+            },
+            {
+              "id": "08c5a363-db8e-4fa2-9f57-29c9e68214f1",
+              "name": "phone",
+              "value": "={{ $json.output.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "6cc201f1-6258-4f58-a553-c055a1edcc28",
+              "name": "datetime",
+              "value": "={{ $json.output.datetime }}",
+              "type": "string"
+            },
+            {
+              "id": "5de46399-89fb-4c75-8c7f-9907c7b526d5",
+              "name": "summary",
+              "value": "={{ $json.output.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "b02ea605-0359-47e2-81ba-e3d463fb2b63",
+              "name": "reply",
+              "value": "={{ $json.output.reply_to_client }}",
+              "type": "string"
+            },
+            {
+              "id": "0e510b3c-41cc-4761-97b5-e1d011a1f2bb",
+              "name": "status",
+              "value": "={{ ($json.output.car !== 'не указано' && $json.output.phone !== 'не указано' && $json.output.datetime !== 'не указано' && new Date($json.output.datetime.replace(' ', 'T')) > new Date()) ? 'done' : 'open' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1600,
+        -912
+      ],
+      "id": "78ec03c1-100a-458d-920f-4078cc1dbb79",
+      "name": "Build row"
+    },
+    {
+      "parameters": {
+        "chatId": "5166758399",
+        "text": "=Новая заявка Категория: {{ $('Build row').item.json.category }} Авто: {{ $('Build row').item.json.car }} Когда: {{ $('Build row').item.json.datetime }} Телефон: {{ $('Build row').item.json.phone }} Клиент: @{{ $('Build row').item.json.username }} Суть: {{ $('Build row').item.json.summary }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        -1040
+      ],
+      "id": "ca36f93a-49a7-4ddb-9e00-d370418f7c22",
+      "name": "Notify admin",
+      "webhookId": "55fce467-fc68-45e1-8c2b-64633978aeb3",
+      "credentials": {
+        "telegramApi": {
+          "id": "OkFvfZSThVLteLIe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields').item.json.chat_id }}",
+        "text": "Здравствуйте! Напишите текстом, какая услуга нужна и для какого автомобиля",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2320,
+        -304
+      ],
+      "id": "0d9126b9-330f-4b31-acdf-4220a2068a32",
+      "name": "Reply for /star, photo, etc",
+      "webhookId": "18310570-a681-48b2-8bfe-27efaed9ffbb",
+      "credentials": {
+        "telegramApi": {
+          "id": "OkFvfZSThVLteLIe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Prepare order').item.json.chat_id }}",
+        "text": "Приняли ваше сообщение, менеджер ответит в ближайшее время.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1344,
+        -512
+      ],
+      "id": "2f9b59c1-1bff-4b81-b8d0-4fd3673c25df",
+      "name": "Fallback reply",
+      "webhookId": "79c83261-f3a2-4836-8ddf-ff8136934cd7",
+      "credentials": {
+        "telegramApi": {
+          "id": "OkFvfZSThVLteLIe",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get open order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply for /star, photo, etc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get open order": {
+      "main": [
+        [
+          {
+            "node": "Prepare order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare order": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Build row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save order": {
+      "main": [
+        [
+          {
+            "node": "Reply to client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to client": {
+      "main": [
+        [
+          {
+            "node": "Is complete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is complete?": {
+      "main": [
+        [
+          {
+            "node": "Notify admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build row": {
+      "main": [
+        [
+          {
+            "node": "Save order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0e960285-d4ed-4eca-ba91-67790e4b26f1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5877a6af02ebe7382979cd816eb1a86824949b325cc53c0ad5c8af947b9bf68e"
+  },
+  "nodeGroups": [],
+  "id": "82WO5KeWd7UioJqq",
+  "tags": []
+}

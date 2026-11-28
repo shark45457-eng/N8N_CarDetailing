@@ -1,0 +1,65 @@
+{
+  "name": "Error Trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "chatId": "5166758399",
+        "text": "=Ошибка в {{ $json.workflow.name }} Нода: {{ $json.execution.lastNodeExecuted }} {{ $json.execution.error.message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9bf8748b-2fa7-448a-b92d-43515c2697e6",
+      "name": "Send a text message",
+      "webhookId": "265ed5b6-0563-4849-9d30-565a5825cf36",
+      "credentials": {
+        "telegramApi": {
+          "id": "OkFvfZSThVLteLIe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0457ea58-5e90-4b81-98bc-4a98062f3227",
+      "name": "Error Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ac729940-712a-421d-9c4a-c3ec1df10423",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5877a6af02ebe7382979cd816eb1a86824949b325cc53c0ad5c8af947b9bf68e"
+  },
+  "nodeGroups": [],
+  "id": "r1GQqWbXgluZP89j",
+  "tags": []
+}
